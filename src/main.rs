@@ -1,45 +1,44 @@
-//Faz uso do arquivo automato.rs
-mod automato;
-
-//Faz o import da struct Automato e das bibliotecas
-use automato::Automato;
-use std::collections::{HashMap, HashSet};
-use std::io;
+mod afd;
+use afd::AFD;
+use std::collections::HashMap;
 
 fn main() {
-    let estados = HashSet::from(["q0", "q1"]);
-    let alfabeto = HashSet::from(['a', 'b']);
-
     let mut transicoes = HashMap::new();
 
-    transicoes.insert(("q0", 'a'), "q1");
-    transicoes.insert(("q1", 'a'), "q0");
+    // q0 (par, par)
+    transicoes.insert(("q0".into(), 'a'), "q1".into());
+    transicoes.insert(("q0".into(), 'b'), "q2".into());
 
-    transicoes.insert(("q0", 'b'), "q0");
-    transicoes.insert(("q1", 'b'), "q1");
+    // q1 (ímpar, par)
+    transicoes.insert(("q1".into(), 'a'), "q0".into());
+    transicoes.insert(("q1".into(), 'b'), "q3".into());
 
-    let estados_finais = HashSet::from(["q0"]);
+    // q2 (par, ímpar)
+    transicoes.insert(("q2".into(), 'a'), "q3".into());
+    transicoes.insert(("q2".into(), 'b'), "q0".into());
 
-    let automato = Automato::novo(
-        estados,
-        alfabeto,
+    // q3 (ímpar, ímpar)
+    transicoes.insert(("q3".into(), 'a'), "q2".into());
+    transicoes.insert(("q3".into(), 'b'), "q1".into());
+
+    let afd = AFD::new(
+        vec!["q0", "q1", "q2", "q3"],
+        vec!['a', 'b'],
         transicoes,
         "q0",
-        estados_finais,
+        vec!["q0"],
     );
 
+    let testes = vec![
+        "", "aa", "bb", "aabb", "abab", "abba", "aaa", "abb", "aaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaabbbbbbbbaaaabbbbaaaabbaaaabbbbaaaabbaaaabbaabbbbbbbbbbbbbbbbbbbbbbbb", "c",
+        "abb", "bba", "aaabb", "aabbc"
+    ];
 
-    println!("Digite uma palavra:");
-    
-    let mut entrada = String::new();
-    io::stdin().read_line(&mut entrada).unwrap();
-
-    let entrada = entrada.trim();
-
-    
-    if automato.processar_str(entrada) {
-        println!("Palavra ACEITA pelo autômato");
-    } else {
-        println!("Palavra REJEITADA pelo autômato");
+    for entrada in testes {
+        println!(
+            "Entrada: {:<6} -> {}",
+            entrada,
+            if afd.aceita(entrada) { "ACEITA" } else { "REJEITA" }
+        );
     }
 }
