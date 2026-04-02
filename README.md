@@ -1,5 +1,11 @@
 # Trabalho de Autômato (AFD em Rust)
 
+**Integrantes da Equipe:**
+- Caio Gabriel Duque Cotting
+- Lucas Shouji Nishizawa
+- Paulo Sergio Theodoro
+- Victor Gomes Cardoso
+
 Este projeto implementa um **Autômato Finito Determinístico (AFD)** em Rust para reconhecer cadeias sobre o alfabeto `{a, b}`.
 
 ## Regra de Aceitação
